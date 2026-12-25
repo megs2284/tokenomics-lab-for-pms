@@ -3,171 +3,454 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TokenomicsLab — AI Unit Economics for Product Managers</title>
+  <title>TokenomicsLab Org — AI Unit Economics Workbench</title>
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8;
-      --accent: #38bdf8; --green: #22c55e; --amber: #f59e0b; --red: #ef4444;
+      --bg: #0b1120;
+      --panel: #111a2e;
+      --panel-2: #17233d;
+      --border: #263654;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 2rem 1rem; }
-    .container { max-width: 960px; margin: 0 auto; }
-    h1 { margin: 0 0 0.25rem; font-size: 1.8rem; }
-    .sub { color: var(--muted); margin: 0 0 1.5rem; font-size: 0.95rem; }
-    .grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
-    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid #334155; border-radius: 12px; padding: 1.25rem; }
-    .slider-group { margin-bottom: 1rem; }
-    .slider-label { display: flex; justify-content: space-between; font-size: 0.88rem; margin-bottom: 0.3rem; }
-    .slider-label span:last-child { color: var(--accent); font-weight: 600; }
-    input[type="range"] { width: 100%; accent-color: var(--accent); }
-    select { width: 100%; padding: 0.5rem; background: #0f172a; color: var(--text); border: 1px solid #475569; border-radius: 6px; margin-bottom: 1rem; }
-    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 1.25rem; }
-    .kpi { background: #0f172a; padding: 0.9rem; border-radius: 8px; border: 1px solid #334155; text-align: center; }
-    .kpi .val { font-size: 1.4rem; font-weight: 700; margin-top: 0.2rem; }
-    .kpi .lbl { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .bar-row { margin-bottom: 0.85rem; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.25rem; }
-    .bar-track { height: 22px; background: #0f172a; border-radius: 6px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 6px; transition: width 0.25s ease; }
-    .toggle { display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; margin-top: 0.5rem; cursor: pointer; }
-    .note { margin-top: 1.25rem; padding: 0.85rem; background: #0f172a; border-left: 3px solid var(--accent); font-size: 0.85rem; color: #cbd5e1; border-radius: 4px; }
+    * { box-sizing: border-box; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #16284a 0%, var(--bg) 52%);
+      color: var(--text);
+      padding: 24px 16px 48px;
+    }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+      gap: 16px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; color: var(--accent);
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    h1 { margin: 0; font-size: 26px; letter-spacing: -0.02em; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); font-size: 14px; max-width: 680px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seg {
+      display: inline-flex; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 3px; gap: 2px;
+    }
+    .seg button, .btn {
+      border: 0; background: transparent; color: var(--muted);
+      padding: 7px 12px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .seg button.active { background: var(--accent); color: #061224; }
+    .btn {
+      background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); }
+
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .preset-chip {
+      background: var(--panel); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+    .preset-chip.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); color: #e0f2fe; }
+
+    .alert {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 12px 16px; border-radius: 12px; margin-bottom: 18px; font-size: 13.5px;
+      border: 1px solid rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.12);
+    }
+    .alert.ok { border-color: rgba(34, 197, 94, 0.4); background: rgba(34, 197, 94, 0.12); }
+    .alert.crit { border-color: rgba(239, 68, 68, 0.5); background: rgba(239, 68, 68, 0.14); }
+
+    .layout { display: grid; grid-template-columns: 390px 1fr; gap: 18px; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card h2 { margin: 0 0 4px; font-size: 15px; }
+    .card-desc { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+
+    .control { margin-bottom: 14px; }
+    .control-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
+    .control-val { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    select, input[type="number"] {
+      width: 100%; padding: 8px 10px; border-radius: 8px;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border); font-size: 13px;
+    }
+
+    .switch-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border);
+      margin-bottom: 10px;
+    }
+    .switch-title { font-size: 13px; font-weight: 600; }
+    .switch-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .switch-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--green); cursor: pointer; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    @media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .kpi-num { font-size: 22px; font-weight: 800; margin-top: 6px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    .waterfall-row { margin-bottom: 12px; }
+    .wf-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 5px; }
+    .wf-track { height: 24px; background: var(--bg); border-radius: 8px; overflow: hidden; border: 1px solid var(--border); }
+    .wf-fill { height: 100%; transition: width 0.25s ease; display: flex; align-items: center; padding-left: 10px; font-size: 11px; font-weight: 700; color: #061224; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .lesson {
+      background: var(--bg); border-left: 3px solid var(--accent-2); border-radius: 8px;
+      padding: 12px 14px; font-size: 12.5px; line-height: 1.5; color: #cbd5e1;
+    }
+    .lesson strong { color: var(--text); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .pill { font-size: 11.5px; padding: 4px 9px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--green); color: #052e16;
+      font-weight: 700; font-size: 13px; padding: 10px 14px; border-radius: 10px; display: none;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>TokenomicsLab for Product Managers</h1>
-    <p class="sub">Interactive AI unit-economics simulator using 2026 LLM API rates ($ per 1M tokens) · Built by Megha Verma</p>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">TokenomicsLab · Org Edition</div>
+        <h1>AI Unit Economics &amp; Margin Workbench</h1>
+        <p class="subtitle">Educate PMs, Finance, and Engineering on how model routing, prompt caching, output guardrails, and batching reshape gross margin.</p>
+      </div>
+      <div class="toolbar">
+        <div class="seg" id="currSeg">
+          <button data-curr="USD" class="active">USD ($)</button>
+          <button data-curr="INR">INR (₹)</button>
+        </div>
+        <div class="seg" id="scaleSeg">
+          <button data-scale="1" class="active">1× Now</button>
+          <button data-scale="3">3× Growth</button>
+          <button data-scale="5">5× Peak</button>
+        </div>
+        <button class="btn" id="exportBtn">Export PRD Snapshot (JSON)</button>
+      </div>
+    </div>
 
-    <div class="grid">
-      <div class="card">
-        <h3 style="margin-top:0">1. Baseline Workload</h3>
-        <label style="font-size:0.85rem;color:var(--muted)">Primary Model</label>
-        <select id="model">
-          <option value="flagship">Flagship — Claude Opus 5.5 ($4 in / $20 out)</option>
-          <option value="balanced" selected>Balanced — Claude Sonnet 5.5 / GPT-6.2 Sol ($2 in / $10 out)</option>
-          <option value="mid">Mid-Tier — GPT-6.1 Terra ($1 in / $5 out)</option>
-          <option value="budget">Budget — GPT-6 Luna / Haiku 5.5 ($0.10 in / $0.50 out)</option>
-        </select>
+    <div class="presets" id="presets">
+      <button class="preset-chip active" data-preset="support">Customer Support Triage</button>
+      <button class="preset-chip" data-preset="rag">Enterprise RAG Copilot</button>
+      <button class="preset-chip" data-preset="batch">Nightly Enrichment (Async)</button>
+      <button class="preset-chip" data-preset="agent">Executive Research Agent</button>
+    </div>
 
-        <div class="slider-group">
-          <div class="slider-label"><span>Monthly Requests</span><span id="reqVal">500,000</span></div>
-          <input type="range" id="requests" min="50000" max="2000000" step="50000" value="500000" />
-        </div>
-        <div class="slider-group">
-          <div class="slider-label"><span>Input Tokens / Request</span><span id="inVal">1,800</span></div>
-          <input type="range" id="inTok" min="200" max="5000" step="100" value="1800" />
-        </div>
-        <div class="slider-group">
-          <div class="slider-label"><span>Output Tokens / Request</span><span id="outVal">300</span></div>
-          <input type="range" id="outTok" min="50" max="1500" step="50" value="300" />
+    <div class="alert" id="gateBanner">
+      <span id="gateText">Checking org budget threshold…</span>
+      <strong id="gateAction"></strong>
+    </div>
+
+    <div class="layout">
+      <div>
+        <div class="card">
+          <h2>1. Workload &amp; Org Budget</h2>
+          <p class="card-desc">Define baseline volume, model tier, and monthly FinOps cap.</p>
+
+          <div class="control">
+            <div class="control-top"><label for="tier">Primary Model Tier</label></div>
+            <select id="tier">
+              <option value="flagship">Flagship ($4.00 in / $20.00 out per 1M)</option>
+              <option value="balanced" selected>Balanced ($2.00 in / $10.00 out per 1M)</option>
+              <option value="mid">Mid-Tier ($1.00 in / $5.00 out per 1M)</option>
+              <option value="budget">Budget ($0.10 in / $0.50 out per 1M)</option>
+            </select>
+          </div>
+
+          <div class="control">
+            <div class="control-top"><span>Monthly Requests (Base)</span><span class="control-val" id="reqLbl"></span></div>
+            <input type="range" id="requests" min="50000" max="3000000" step="50000" value="750000" />
+          </div>
+
+          <div class="control">
+            <div class="control-top"><span>Avg Input Tokens / Request</span><span class="control-val" id="inLbl"></span></div>
+            <input type="range" id="inTok" min="200" max="8000" step="100" value="2200" />
+          </div>
+
+          <div class="control">
+            <div class="control-top"><span>Avg Output Tokens / Request</span><span class="control-val" id="outLbl"></span></div>
+            <input type="range" id="outTok" min="50" max="2000" step="50" value="350" />
+          </div>
+
+          <div class="grid-2">
+            <div class="control">
+              <div class="control-top"><label for="budgetUsd">Monthly Cap (USD)</label></div>
+              <input type="number" id="budgetUsd" value="6000" min="500" step="500" />
+            </div>
+            <div class="control">
+              <div class="control-top"><label for="revPer1k">Rev / 1K Req (USD)</label></div>
+              <input type="number" id="revPer1k" value="18" min="1" step="1" />
+            </div>
+          </div>
         </div>
 
-        <h3 style="margin:1.25rem 0 0.75rem">2. PM Optimization Levers</h3>
-        <div class="slider-group">
-          <div class="slider-label"><span>Prompt Cache Hit Rate</span><span id="cacheVal">60%</span></div>
-          <input type="range" id="cachePct" min="0" max="90" step="5" value="60" />
+        <div class="card">
+          <h2>2. Architectural Levers</h2>
+          <p class="card-desc">Toggle educational guardrails to inspect margin impact.</p>
+
+          <div class="control">
+            <div class="control-top"><span>Prompt Cache Hit Rate</span><span class="control-val" id="cacheLbl"></span></div>
+            <input type="range" id="cachePct" min="0" max="90" step="5" value="55" />
+          </div>
+
+          <div class="control">
+            <div class="control-top"><span>Traffic Routed to Budget Tier</span><span class="control-val" id="routeLbl"></span></div>
+            <input type="range" id="routePct" min="0" max="90" step="5" value="65" />
+          </div>
+
+          <div class="switch-row">
+            <div>
+              <div class="switch-title">Output Token Guardrail (-35% verbosity)</div>
+              <div class="switch-sub">Structured JSON/bullets instead of prose</div>
+            </div>
+            <input type="checkbox" id="capOutput" checked />
+          </div>
+
+          <div class="switch-row">
+            <div>
+              <div class="switch-title">Async Batch Mode (50% discount)</div>
+              <div class="switch-sub">Applies to non-interactive queues</div>
+            </div>
+            <input type="checkbox" id="batchMode" />
+          </div>
         </div>
-        <div class="slider-group">
-          <div class="slider-label"><span>Traffic Routed to Budget Tier ($0.10/$0.50)</span><span id="routeVal">60%</span></div>
-          <input type="range" id="routePct" min="0" max="90" step="5" value="60" />
-        </div>
-        <label class="toggle">
-          <input type="checkbox" id="batchMode" /> Enable Async Batch API (50% discount)
-        </label>
       </div>
 
-      <div class="card">
-        <h3 style="margin-top:0">Live Monthly Cost Breakdown</h3>
+      <div>
         <div class="kpis">
-          <div class="kpi"><div class="lbl">Naive Bill</div><div class="val" id="naiveBill" style="color:var(--red)">$0</div></div>
-          <div class="kpi"><div class="lbl">Optimized Bill</div><div class="val" id="optBill" style="color:var(--green)">$0</div></div>
-          <div class="kpi"><div class="lbl">Savings</div><div class="val" id="savingsPct" style="color:var(--accent)">0%</div></div>
+          <div class="kpi">
+            <div class="kpi-label">Naive Monthly Bill</div>
+            <div class="kpi-num" id="kpiNaive" style="color:var(--red)">—</div>
+            <div class="kpi-sub" id="kpiNaiveUnit">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Optimized Bill</div>
+            <div class="kpi-num" id="kpiOpt" style="color:var(--green)">—</div>
+            <div class="kpi-sub" id="kpiOptUnit">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Net Savings</div>
+            <div class="kpi-num" id="kpiSaved" style="color:var(--accent)">—</div>
+            <div class="kpi-sub" id="kpiSavedAmt">—</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Implied Gross Margin</div>
+            <div class="kpi-num" id="kpiMargin">—</div>
+            <div class="kpi-sub">vs. revenue per 1K req</div>
+          </div>
         </div>
 
-        <div class="bar-row">
-          <div class="bar-head"><span>1. Unoptimized (List Price)</span><span id="b1Text">$0</span></div>
-          <div class="bar-track"><div class="bar-fill" id="b1" style="background:var(--red);width:100%"></div></div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-head"><span>2. + Prompt Caching (90% off cached input)</span><span id="b2Text">$0</span></div>
-          <div class="bar-track"><div class="bar-fill" id="b2" style="background:var(--amber);width:70%"></div></div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-head"><span>3. + Model Routing (Budget Tier)</span><span id="b3Text">$0</span></div>
-          <div class="bar-track"><div class="bar-fill" id="b3" style="background:var(--accent);width:40%"></div></div>
-        </div>
-        <div class="bar-row">
-          <div class="bar-head"><span>4. + Batch Discount (Final)</span><span id="b4Text">$0</span></div>
-          <div class="bar-track"><div class="bar-fill" id="b4" style="background:var(--green);width:25%"></div></div>
+        <div class="card">
+          <h2>Cost Waterfall (Org Scale)</h2>
+          <p class="card-desc">See how each PM/Engineering lever compresses spend sequentially.</p>
+
+          <div class="waterfall-row">
+            <div class="wf-head"><span>0. Baseline (Unoptimized)</span><span id="wf0Val">—</span></div>
+            <div class="wf-track"><div class="wf-fill" id="wf0Bar" style="background:var(--red)"></div></div>
+          </div>
+          <div class="waterfall-row">
+            <div class="wf-head"><span>1. + Prompt Caching (90% off repeated context)</span><span id="wf1Val">—</span></div>
+            <div class="wf-track"><div class="wf-fill" id="wf1Bar" style="background:var(--amber)"></div></div>
+          </div>
+          <div class="waterfall-row">
+            <div class="wf-head"><span>2. + Output Guardrail (Concise response cap)</span><span id="wf2Val">—</span></div>
+            <div class="wf-track"><div class="wf-fill" id="wf2Bar" style="background:var(--accent-2)"></div></div>
+          </div>
+          <div class="waterfall-row">
+            <div class="wf-head"><span>3. + Model Routing (Tiered escalation)</span><span id="wf3Val">—</span></div>
+            <div class="wf-track"><div class="wf-fill" id="wf3Bar" style="background:var(--accent)"></div></div>
+          </div>
+          <div class="waterfall-row">
+            <div class="wf-head"><span>4. + Async Batching (Final run-rate)</span><span id="wf4Val">—</span></div>
+            <div class="wf-track"><div class="wf-fill" id="wf4Bar" style="background:var(--green)"></div></div>
+          </div>
         </div>
 
-        <div class="note" id="pmInsight">
-          Adjust the sliders to see which lever moves your gross margin the most.
+        <div class="grid-2">
+          <div class="card">
+            <h2>PM Teaching Notes</h2>
+            <div class="lesson" id="teachingNote"></div>
+            <div class="pill-row" id="sensitivityPills"></div>
+          </div>
+          <div class="card">
+            <h2>PRD &amp; FinOps Checklist</h2>
+            <div class="lesson" style="border-left-color:var(--green)">
+              <strong>Before Launch:</strong> Set a hard per-tenant token ceiling and log model tier + cache-hit rate on every trace.<br><br>
+              <strong>During Scale:</strong> Pair this simulator with <em>PauseButton</em> receipts so cost spikes trigger human approval rather than silent overruns.
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
+  <div class="toast" id="toast">PRD snapshot copied to clipboard</div>
 
   <script>
-    const PRICES = {
-      flagship: { in: 4.00, out: 20.00, cache: 0.40 },
-      balanced: { in: 2.00, out: 10.00, cache: 0.20 },
-      mid:      { in: 1.00, out: 5.00,  cache: 0.05 },
-      budget:   { in: 0.10, out: 0.50,  cache: 0.01 }
+    const RATES = {
+      flagship: { in: 4.0, out: 20.0, cache: 0.40 },
+      balanced: { in: 2.0, out: 10.0, cache: 0.20 },
+      mid:      { in: 1.0, out: 5.0,  cache: 0.05 },
+      budget:   { in: 0.1, out: 0.5,  cache: 0.01 }
     };
-    const fmt = n => "$" + Math.round(n).toLocaleString();
-    function update() {
-      const m = PRICES[document.getElementById("model").value];
-      const req = +document.getElementById("requests").value;
-      const inM = (req * +document.getElementById("inTok").value) / 1e6;
-      const outM = (req * +document.getElementById("outTok").value) / 1e6;
+    const PRESETS = {
+      support: { tier: "balanced", req: 750000, inTok: 2200, outTok: 350, cache: 55, route: 65, capOut: true, batch: false, budget: 6000, rev: 18 },
+      rag:     { tier: "flagship", req: 400000, inTok: 4500, outTok: 500, cache: 70, route: 50, capOut: true, batch: false, budget: 9000, rev: 35 },
+      batch:   { tier: "mid",      req: 1500000, inTok: 1200, outTok: 250, cache: 40, route: 75, capOut: true, batch: true, budget: 4500, rev: 10 },
+      agent:   { tier: "flagship", req: 150000, inTok: 6000, outTok: 1400, cache: 35, route: 30, capOut: false, batch: false, budget: 7500, rev: 65 }
+    };
+
+    let currency = "USD";
+    let scale = 1;
+    const FX = currency => currency === "INR" ? 85 : 1;
+    const sym = () => currency === "INR" ? "₹" : "$";
+    const fmtMoney = usd => {
+      const val = usd * FX(currency);
+      if (Math.abs(val) >= 1e6) return sym() + (val / 1e6).toFixed(2) + "M";
+      return sym() + Math.round(val).toLocaleString();
+    };
+
+    function calc() {
+      const tier = document.getElementById("tier").value;
+      const r = RATES[tier];
+      const b = RATES.budget;
+      const req = +document.getElementById("requests").value * scale;
+      const inTok = +document.getElementById("inTok").value;
+      const outTokBase = +document.getElementById("outTok").value;
       const cachePct = +document.getElementById("cachePct").value / 100;
       const routePct = +document.getElementById("routePct").value / 100;
+      const capOut = document.getElementById("capOutput").checked;
       const batch = document.getElementById("batchMode").checked ? 0.5 : 1.0;
+      const budgetUsd = +document.getElementById("budgetUsd").value * scale;
+      const revPer1k = +document.getElementById("revPer1k").value;
 
-      document.getElementById("reqVal").textContent = req.toLocaleString();
-      document.getElementById("inVal").textContent = (+document.getElementById("inTok").value).toLocaleString();
-      document.getElementById("outVal").textContent = (+document.getElementById("outTok").value).toLocaleString();
-      document.getElementById("cacheVal").textContent = Math.round(cachePct * 100) + "%";
-      document.getElementById("routeVal").textContent = Math.round(routePct * 100) + "%";
+      document.getElementById("reqLbl").textContent = req.toLocaleString();
+      document.getElementById("inLbl").textContent = inTok.toLocaleString();
+      document.getElementById("outLbl").textContent = outTokBase.toLocaleString();
+      document.getElementById("cacheLbl").textContent = Math.round(cachePct * 100) + "%";
+      document.getElementById("routeLbl").textContent = Math.round(routePct * 100) + "%";
 
-      const naiveIn = inM * m.in;
-      const naiveOut = outM * m.out;
-      const s1 = naiveIn + naiveOut;
+      const inM = (req * inTok) / 1e6;
+      const outMBase = (req * outTokBase) / 1e6;
+      const outM = capOut ? outMBase * 0.65 : outMBase;
 
-      const cachedInCost = inM * (cachePct * m.cache + (1 - cachePct) * m.in);
-      const s2 = cachedInCost + naiveOut;
+      const s0 = inM * r.in + outMBase * r.out;
+      const s1 = inM * (cachePct * r.cache + (1 - cachePct) * r.in) + outMBase * r.out;
+      const s2 = inM * (cachePct * r.cache + (1 - cachePct) * r.in) + outM * r.out;
 
-      const b = PRICES.budget;
-      const budgetInCost = inM * (cachePct * b.cache + (1 - cachePct) * b.in);
-      const budgetOutCost = outM * b.out;
-      const s3 = (1 - routePct) * s2 + routePct * (budgetInCost + budgetOutCost);
-
+      const budgetCost = inM * (cachePct * b.cache + (1 - cachePct) * b.in) + outM * b.out;
+      const s3 = (1 - routePct) * s2 + routePct * budgetCost;
       const s4 = s3 * batch;
-      const savedPct = s1 > 0 ? Math.round(((s1 - s4) / s1) * 100) : 0;
 
-      document.getElementById("naiveBill").textContent = fmt(s1);
-      document.getElementById("optBill").textContent = fmt(s4);
-      document.getElementById("savingsPct").textContent = savedPct + "%";
+      const savedUsd = Math.max(0, s0 - s4);
+      const savedPct = s0 > 0 ? Math.round((savedUsd / s0) * 100) : 0;
+      const revUsd = (req / 1000) * revPer1k;
+      const marginPct = revUsd > 0 ? Math.round(((revUsd - s4) / revUsd) * 100) : 0;
 
-      const setBar = (id, tid, val) => {
-        document.getElementById(id).style.width = Math.max(2, (val / Math.max(1, s1)) * 100) + "%";
-        document.getElementById(tid).textContent = fmt(val);
-      };
-      setBar("b1", "b1Text", s1);
-      setBar("b2", "b2Text", s2);
-      setBar("b3", "b3Text", s3);
-      setBar("b4", "b4Text", s4);
+      document.getElementById("kpiNaive").textContent = fmtMoney(s0);
+      document.getElementById("kpiNaiveUnit").textContent = `${fmtMoney((s0 / req) * 1000)} / 1K req`;
+      document.getElementById("kpiOpt").textContent = fmtMoney(s4);
+      document.getElementById("kpiOptUnit").textContent = `${fmtMoney((s4 / req) * 1000)} / 1K req`;
+      document.getElementById("kpiSaved").textContent = savedPct + "%";
+      document.getElementById("kpiSavedAmt").textContent = `${fmtMoney(savedUsd)} saved / mo`;
+      document.getElementById("kpiMargin").textContent = marginPct + "%";
+      document.getElementById("kpiMargin").style.color = marginPct >= 60 ? "var(--green)" : marginPct >= 30 ? "var(--amber)" : "var(--red)";
 
-      const outShare = s2 > 0 ? Math.round((naiveOut / s2) * 100) : 0;
-      document.getElementById("pmInsight").innerHTML =
-        `<strong>PM Takeaway:</strong> After prompt caching, <strong>output tokens drive ${outShare}%</strong> of your cost because output runs ~5× higher than input. Shortening answers or routing simple traffic to a budget model protects gross margin fastest.`;
+      const stages = [s0, s1, s2, s3, s4];
+      stages.forEach((val, i) => {
+        const pct = s0 > 0 ? Math.max(3, (val / s0) * 100) : 0;
+        document.getElementById(`wf${i}Bar`).style.width = pct + "%";
+        document.getElementById(`wf${i}Val`).textContent = fmtMoney(val);
+      });
+
+      const banner = document.getElementById("gateBanner");
+      const gateText = document.getElementById("gateText");
+      const gateAction = document.getElementById("gateAction");
+      banner.className = "alert";
+      if (s4 <= budgetUsd * 0.85) {
+        banner.classList.add("ok");
+        gateText.textContent = `GREEN — Within org budget (${fmtMoney(s4)} vs. ${fmtMoney(budgetUsd)} cap).`;
+        gateAction.textContent = "Ready for automated rollout";
+      } else if (s4 <= budgetUsd) {
+        gateText.textContent = `YELLOW — Approaching org cap (${fmtMoney(s4)} vs. ${fmtMoney(budgetUsd)} cap).`;
+        gateAction.textContent = "Raise cache hit rate or routing share";
+      } else {
+        banner.classList.add("crit");
+        gateText.textContent = `RED — Over budget by ${fmtMoney(s4 - budgetUsd)} (PauseButton gate triggered).`;
+        gateAction.textContent = "Hold launch & require FinOps sign-off";
+      }
+
+      const outShare = s2 > 0 ? Math.round(((outM * r.out) / s2) * 100) : 0;
+      document.getElementById("teachingNote").innerHTML =
+        `At <strong>${scale}× volume</strong>, output tokens represent <strong>${outShare}%</strong> of post-cache spend. Increasing cache hits from static system prompts and routing FAQ/classification turns to the budget tier typically yields faster margin gains than renegotiating list rates.`;
+
+      document.getElementById("sensitivityPills").innerHTML = [
+        `Cache impact: ${fmtMoney(Math.max(0, s0 - s1))}`,
+        `Output cap: ${fmtMoney(Math.max(0, s1 - s2))}`,
+        `Routing: ${fmtMoney(Math.max(0, s2 - s3))}`,
+        `Batching: ${fmtMoney(Math.max(0, s3 - s4))}`
+      ].map(t => `<span class="pill">${t}</span>`).join("");
+
+      window.__LATEST_SNAPSHOT__ = { currency, scale, tier, requests: req, naiveUsd: s0, optimizedUsd: s4, savingsPct: savedPct, grossMarginPct: marginPct };
     }
-    ["model","requests","inTok","outTok","cachePct","routePct","batchMode"].forEach(id =>
-      document.getElementById(id).addEventListener("input", update)
-    );
-    update();
+
+    document.querySelectorAll("#currSeg button").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#currSeg button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currency = btn.dataset.curr;
+      calc();
+    }));
+    document.querySelectorAll("#scaleSeg button").forEach(btn => btn.addEventListener("click", () => {
+      document.querySelectorAll("#scaleSeg button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      scale = +btn.dataset.scale;
+      calc();
+    }));
+    document.querySelectorAll(".preset-chip").forEach(chip => chip.addEventListener("click", () => {
+      document.querySelectorAll(".preset-chip").forEach(c => c.classList.remove("active"));
+      chip.classList.add("active");
+      const p = PRESETS[chip.dataset.preset];
+      document.getElementById("tier").value = p.tier;
+      document.getElementById("requests").value = p.req;
+      document.getElementById("inTok").value = p.inTok;
+      document.getElementById("outTok").value = p.outTok;
+      document.getElementById("cachePct").value = p.cache;
+      document.getElementById("routePct").value = p.route;
+      document.getElementById("capOutput").checked = p.capOut;
+      document.getElementById("batchMode").checked = p.batch;
+      document.getElementById("budgetUsd").value = p.budget;
+      document.getElementById("revPer1k").value = p.rev;
+      calc();
+    }));
+    document.querySelectorAll("input, select").forEach(el => {
+      if (!el.closest(".seg") && !el.classList.contains("preset-chip")) el.addEventListener("input", calc);
+    });
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(JSON.stringify(window.__LATEST_SNAPSHOT__, null, 2));
+      const toast = document.getElementById("toast");
+      toast.style.display = "block";
+      setTimeout(() => toast.style.display = "none", 2000);
+    });
+    calc();
   </script>
 </body>
 </html>
